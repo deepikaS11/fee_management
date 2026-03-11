@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title %}Send Bulk Reminders - Fee Automation{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="fas fa-paper-plane"></i> Send Bulk Reminders</h2>
+    <p class="text-muted mb-0">Send reminders to multiple students at once</p>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Select Students</label>
+                        <div class="table-responsive" style="max-height: 300px; overflow-y: auto;">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th><input type="checkbox" id="selectAll"></th>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Amount</th>
+                                        <th>Due Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for student in pending_students %}
+                                    <tr>
+                                        <td><input type="checkbox" name="student_ids" value="{{ student.id }}" class="student-checkbox"></td>
+                                        <td>{{ student.name }}</td>
+                                        <td>{{ student.email }}</td>
+                                        <td>₹{{ student.amount|floatformat:2 }}</td>
+                                        <td>{{ student.due_date }}</td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="5" class="text-center text-muted">No pending students</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Reminder Type</label>
+                        <input type="text" class="form-control" value="📧 Email" readonly>
+                        <input type="hidden" name="reminder_type" value="email">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Message</label>
+                        <textarea name="message" class="form-control" rows="4" required placeholder="Enter your reminder message...">Dear Student, This is a friendly reminder that your fee payment is due. Please make the payment at the earliest to avoid any late charges. Thank you.</textarea>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-paper-plane"></i> Send Reminders
+                        </button>
+                        <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-info-circle"></i> Info</h5>
+            </div>
+            <div class="card-body">
+                <p>Select the students you want to send reminders to. You can select multiple students at once.</p>
+                <p class="text-muted">Total pending: <strong>{{ pending_students|length }}</strong> students</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('selectAll').addEventListener('click', function() {
+    const checkboxes = document.querySelectorAll('.student-checkbox');
+    checkboxes.forEach(checkbox => {
+        checkbox.checked = this.checked;
+    });
+});
+</script>
+{% endblock %}
+

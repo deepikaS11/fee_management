@@ -1,0 +1,605 @@
+{% extends 'base.html' %}
+
+{% block title %}My Dashboard - Fee Automation{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Enhanced Animations */
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    
+    @keyframes slideInLeft {
+        from { opacity: 0; transform: translateX(-30px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+    
+    @keyframes slideInRight {
+        from { opacity: 0; transform: translateX(30px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+    
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+    
+    @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+    }
+    
+    @keyframes shimmer {
+        0% { background-position: -200% 0; }
+        100% { background-position: 200% 0; }
+    }
+    
+    @keyframes bounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-5px); }
+    }
+    
+    .animate-fade-in {
+        animation: fadeIn 0.6s ease-out forwards;
+    }
+    
+    .animate-fade-in-up {
+        animation: fadeInUp 0.6s ease-out forwards;
+    }
+    
+    .animate-slide-left {
+        animation: slideInLeft 0.6s ease-out forwards;
+    }
+    
+    .animate-slide-right {
+        animation: slideInRight 0.6s ease-out forwards;
+    }
+    
+    .animate-float {
+        animation: float 3s ease-in-out infinite;
+    }
+    
+    .animate-pulse {
+        animation: pulse 2s ease-in-out infinite;
+    }
+    
+    .animate-bounce {
+        animation: bounce 1s ease-in-out infinite;
+    }
+    
+    .delay-1 { animation-delay: 0.1s; opacity: 0; }
+    .delay-2 { animation-delay: 0.2s; opacity: 0; }
+    .delay-3 { animation-delay: 0.3s; opacity: 0; }
+    .delay-4 { animation-delay: 0.4s; opacity: 0; }
+    .delay-5 { animation-delay: 0.5s; opacity: 0; }
+    
+    /* Card enhancements */
+    .card {
+        border: none;
+        border-radius: 16px;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        overflow: hidden;
+    }
+    
+    .card:hover {
+        transform: translateY(-8px) scale(1.02);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+    }
+    
+    .card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        transition: 0.5s;
+    }
+    
+    .card:hover::before {
+        left: 100%;
+    }
+    
+    /* Gradient backgrounds for cards */
+    .gradient-bg {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .gradient-success {
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    }
+    
+    .gradient-warning {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+    
+    .gradient-info {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    }
+    
+    /* Animated gradient card */
+    .gradient-card {
+        background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+        background-size: 400% 400%;
+        animation: shimmer 15s ease infinite;
+        color: white;
+        border-radius: 16px;
+        padding: 20px;
+    }
+    
+    /* Progress bar enhancement */
+    .progress {
+        height: 30px;
+        border-radius: 15px;
+        background: #e9ecef;
+        overflow: hidden;
+        position: relative;
+    }
+    
+    .progress-bar {
+        border-radius: 15px;
+        transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .progress-bar::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        right: 0;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+        animation: shimmer 2s infinite;
+    }
+    
+    /* Info cards with icons */
+    .info-card {
+        background: white;
+        border-radius: 16px;
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        transition: all 0.3s ease;
+    }
+    
+    .info-card:hover {
+        transform: translateX(10px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+    
+    .info-card .icon-box {
+        width: 60px;
+        height: 60px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+    
+    /* Button animations */
+    .btn {
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    }
+    
+    .btn::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        transition: 0.5s;
+    }
+    
+    .btn:hover::before {
+        left: 100%;
+    }
+    
+    .btn-lg {
+        padding: 15px 30px;
+        font-size: 1.1rem;
+        border-radius: 12px;
+    }
+    
+    /* Table enhancements */
+    .table {
+        border-radius: 12px;
+        overflow: hidden;
+    }
+    
+    .table thead {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+    
+    .table tbody tr {
+        transition: all 0.3s ease;
+    }
+    
+    .table tbody tr:hover {
+        background: linear-gradient(90deg, #f8f9fa, #e9ecef);
+        transform: scale(1.02);
+    }
+    
+    /* Status badges */
+    .badge-paid {
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        color: white;
+        padding: 8px 20px;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        animation: pulse 2s infinite;
+    }
+    
+    .badge-pending {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+        padding: 8px 20px;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        animation: pulse 2s infinite;
+    }
+    
+    /* Icon containers */
+    .icon-container {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        margin: 0 auto;
+    }
+    
+    /* Welcome section */
+    .welcome-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 20px;
+        padding: 30px;
+        color: white;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .welcome-section::before {
+        content: '';
+        position: absolute;
+        width: 200px;
+        height: 200px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 50%;
+        top: -100px;
+        right: -100px;
+        animation: float 4s ease-in-out infinite;
+    }
+    
+    .welcome-section::after {
+        content: '';
+        position: absolute;
+        width: 150px;
+        height: 150px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 50%;
+        bottom: -75px;
+        left: -75px;
+        animation: float 4s ease-in-out infinite reverse;
+    }
+    
+    /* Payment action buttons */
+    .payment-btn {
+        position: relative;
+        padding: 20px 40px;
+        font-size: 1.2rem;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+    
+    .payment-btn::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+        transition: 0.5s;
+    }
+    
+    .payment-btn:hover::before {
+        left: 100%;
+    }
+    
+    /* Page header */
+    .page-header {
+        background: white;
+        padding: 25px;
+        border-radius: 16px;
+        margin-bottom: 25px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    }
+    
+    /* Counter animation */
+    .counter {
+        font-size: 2.5rem;
+        font-weight: bold;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+{% if student %}
+<!-- Welcome Section -->
+<div class="welcome-section animate-fade-in mb-4">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h1 class="animate-fade-in-up"><i class="fas fa-user-graduate"></i> Welcome, {{ student.name }}!</h1>
+            <p class="animate-fade-in-up delay-1">Here's your complete fee overview and payment details</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <div class="animate-float">
+                <i class="fas fa-graduation-cap" style="font-size: 5rem; opacity: 0.5;"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Payment Progress Card -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card animate-fade-in-up delay-2">
+            <div class="card-body">
+                <h5 class="mb-4"><i class="fas fa-chart-pie"></i> Payment Progress</h5>
+                <div class="progress">
+                    <div class="progress-bar bg-success" role="progressbar" style="width: {{ progress_percent }}%">
+                        {{ progress_percent }}%
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between mt-3">
+                    <span><i class="fas fa-check-circle text-success"></i> Paid: <strong>₹{{ student.amount_paid|floatformat:2 }}</strong></span>
+                    <span><i class="fas fa-wallet text-primary"></i> Total: <strong>₹{{ student.amount|floatformat:2 }}</strong></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Payment Information Card -->
+    <div class="col-md-12 mb-3">
+        <div class="card h-100 animate-slide-left delay-3">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="fas fa-info-circle text-primary"></i> Payment Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="info-card mb-2">
+                    <div class="icon-box gradient-info" style="width: 45px; height: 45px; font-size: 1rem;">
+                        <i class="fas fa-user text-white"></i>
+                    </div>
+                    <div>
+                        <small class="text-muted">Name</small>
+                        <h6 class="mb-0">{{ student.name }}</h6>
+                    </div>
+                </div>
+                
+                <div class="info-card mb-2">
+                    <div class="icon-box gradient-bg" style="width: 45px; height: 45px; font-size: 1rem;">
+                        <i class="fas fa-envelope text-white"></i>
+                    </div>
+                    <div>
+                        <small class="text-muted">Email</small>
+                        <h6 class="mb-0">{{ student.email }}</h6>
+                    </div>
+                </div>
+                
+                <div class="info-card mb-2">
+                    <div class="icon-box gradient-success" style="width: 45px; height: 45px; font-size: 1rem;">
+                        <i class="fas fa-phone text-white"></i>
+                    </div>
+                    <div>
+                        <small class="text-muted">Phone</small>
+                        <h6 class="mb-0">{{ student.phone }}</h6>
+                    </div>
+                </div>
+                
+                <div class="info-card mb-2">
+                    <div class="icon-box gradient-warning" style="width: 45px; height: 45px; font-size: 1rem;">
+                        <i class="fas fa-rupee-sign text-white"></i>
+                    </div>
+                    <div>
+                        <small class="text-muted">Total Fee Amount</small>
+                        <h6 class="mb-0 text-primary fw-bold">₹{{ student.amount|floatformat:2 }}</h6>
+                    </div>
+                </div>
+                
+                <div class="info-card mb-2">
+                    <div class="icon-box gradient-success" style="width: 45px; height: 45px; font-size: 1rem;">
+                        <i class="fas fa-check-circle text-white"></i>
+                    </div>
+                    <div>
+                        <small class="text-muted">Amount Paid</small>
+                        <h6 class="mb-0 text-success">₹{{ student.amount_paid|floatformat:2 }}</h6>
+                    </div>
+                </div>
+                
+                <div class="info-card mb-2">
+                    <div class="icon-box gradient-warning" style="width: 45px; height: 45px; font-size: 1rem;">
+                        <i class="fas fa-exclamation-circle text-white"></i>
+                    </div>
+                    <div>
+                        <small class="text-muted">Balance Due</small>
+                        <h6 class="mb-0 text-danger fw-bold">₹{{ student.balance|floatformat:2 }}</h6>
+                    </div>
+                </div>
+                
+                <div class="info-card mb-2">
+                    <div class="icon-box gradient-bg" style="width: 45px; height: 45px; font-size: 1rem;">
+                        <i class="fas fa-calendar-alt text-white"></i>
+                    </div>
+                    <div>
+                        <small class="text-muted">Due Date</small>
+                        <h6 class="mb-0">{{ student.due_date }}</h6>
+                    </div>
+                </div>
+                
+                <div class="info-card">
+                    <div class="icon-box {% if student.is_paid %}gradient-success{% else %}gradient-warning{% endif %}" style="width: 45px; height: 45px; font-size: 1rem;">
+                        <i class="fas fa-{% if student.is_paid %}check{% else %}clock{% endif %} text-white"></i>
+                    </div>
+                    <div>
+                        <small class="text-muted">Status</small>
+                        <h6 class="mb-0">
+                            {% if student.is_paid %}
+                            <span class="badge-paid"><i class="fas fa-check"></i> Paid</span>
+                            {% else %}
+                            <span class="badge-pending"><i class="fas fa-clock"></i> Pending</span>
+                            {% endif %}
+                        </h6>
+                    </div>
+                </div>
+                
+                {% if student.utr_number %}
+                <div class="info-card mt-2">
+                    <div class="icon-box gradient-info" style="width: 45px; height: 45px; font-size: 1rem;">
+                        <i class="fas fa-hashtag text-white"></i>
+                    </div>
+                    <div>
+                        <small class="text-muted">UTR Number</small>
+                        <h6 class="mb-0">{{ student.utr_number }}</h6>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Action Card -->
+    <div class="col-md-12">
+        <div class="card h-100 animate-slide-right delay-4">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="fas fa-bell text-warning"></i> Payment Reminder</h5>
+            </div>
+            <div class="card-body d-flex flex-column justify-content-center">
+                {% if student.is_paid %}
+                <div class="animate-pulse text-center">
+                    <div class="icon-container gradient-success mb-3">
+                        <i class="fas fa-check-circle text-white"></i>
+                    </div>
+                    <h2 class="animate-fade-in-up">Your Payment is Complete!</h2>
+                    <p class="text-muted animate-fade-in-up delay-1">Thank you for your payment. You're all set!</p>
+                </div>
+                {% else %}
+                <div class="animate-pulse text-center">
+                    <div class="icon-container gradient-warning mb-3">
+                        <i class="fas fa-exclamation-circle text-white"></i>
+                    </div>
+                    <h2 class="animate-fade-in-up">Payment Pending</h2>
+                    <p class="text-muted animate-fade-in-up delay-1">Please make your payment of <strong class="text-danger">₹{{ student.balance|floatformat:2 }}</strong> by <strong>{{ student.due_date }}</strong></p>
+                </div>
+                
+                <div class="mt-3 animate-fade-in-up delay-2">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <a href="{% url 'enter_payment_amount' %}" class="btn btn-success btn-lg payment-btn w-100">
+                                <i class="fas fa-mobile-alt"></i> Pay via UPI
+                            </a>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <a href="{% url 'submit_payment' %}" class="btn btn-outline-primary btn-lg payment-btn w-100">
+                                <i class="fas fa-credit-card"></i> Pay with UTR
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Payment History -->
+<div class="row">
+    <div class="col-md-12">
+        <div class="card animate-fade-in-up delay-5">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="fas fa-history text-info"></i> Payment History</h5>
+            </div>
+            <div class="card-body">
+                {% if payments %}
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th><i class="fas fa-calendar"></i> Date</th>
+                                <th><i class="fas fa-rupee-sign"></i> Amount Paid</th>
+                                <th><i class="fas fa-hashtag"></i> UTR Number</th>
+                                <th><i class="fas fa-download"></i> Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for payment in payments %}
+                            <tr>
+                                <td><i class="fas fa-clock text-muted"></i> {{ payment.payment_date|date:"d-m-Y H:i" }}</td>
+                                <td class="text-success fw-bold"><i class="fas fa-rupee-sign"></i> ₹{{ payment.amount_paid|floatformat:2 }}</td>
+                                <td>{{ payment.notes|default:"N/A" }}</td>
+                                <td>
+                                    <a href="{% url 'download_receipt' payment.id %}" class="btn btn-sm btn-primary">
+                                        <i class="fas fa-download"></i> Receipt
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-receipt text-muted" style="font-size: 3rem;"></i>
+                    <p class="text-muted mt-2">No payment history yet.</p>
+                </div>
+                {% endif %}
+                <p class="text-muted mt-3"><i class="fas fa-info-circle"></i> For any payment-related queries, please contact the administration.</p>
+            </div>
+        </div>
+    </div>
+{% else %}
+<!-- No Student Record -->
+<div class="welcome-section animate-fade-in mb-4" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+    <h1><i class="fas fa-user-graduate"></i> My Dashboard</h1>
+    <p>Welcome!</p>
+</div>
+
+<div class="alert alert-warning animate-fade-in-up delay-2">
+    <i class="fas fa-exclamation-triangle"></i>
+    <strong>No student record found!</strong>
+    Please contact the administration to link your account with a student record.
+</div>
+
+<div class="card animate-fade-in-up delay-3">
+    <div class="card-body">
+        <p><i class="fas fa-user"></i> Your username: <strong>{{ user.username }}</strong></p>
+        <p><i class="fas fa-envelope"></i> Your email: <strong>{{ user.email }}</strong></p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+

@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Reminders - Fee Automation{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="fas fa-bell"></i> Reminder History</h2>
+    <p class="text-muted mb-0">Track all sent reminders</p>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Type</th>
+                        <th>Message</th>
+                        <th>Sent At</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reminder in reminders %}
+                    <tr>
+                        <td><strong>{{ reminder.student.name }}</strong></td>
+                        <td>
+                            {% if reminder.reminder_type == 'email' %}
+                            <span class="badge bg-primary"><i class="fas fa-envelope"></i> Email</span>
+                            {% elif reminder.reminder_type == 'sms' %}
+                            <span class="badge bg-success"><i class="fas fa-sms"></i> SMS</span>
+                            {% else %}
+                            <span class="badge bg-info"><i class="fab fa-whatsapp"></i> WhatsApp</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ reminder.message|truncatewords:10 }}</td>
+                        <td>{{ reminder.sent_at }}</td>
+                        <td>
+                            {% if reminder.is_sent %}
+                            <span class="badge-paid"><i class="fas fa-check"></i> Sent</span>
+                            {% else %}
+                            <span class="badge-pending"><i class="fas fa-clock"></i> Pending</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if not reminder.is_sent %}
+                            <a href="{% url 'mark_reminder_sent' reminder.id %}" class="btn btn-sm btn-success" title="Mark as Sent">
+                                <i class="fas fa-check"></i>
+                            </a>
+                            {% endif %}
+                            <a href="{% url 'delete_reminder' reminder.id %}" class="btn btn-sm btn-danger" title="Delete" onclick="return confirm('Are you sure?');">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">
+                            <i class="fas fa-bell-slash" style="font-size: 3rem;"></i>
+                            <p class="mt-2">No reminders sent yet</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

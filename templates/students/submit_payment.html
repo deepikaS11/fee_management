@@ -1,0 +1,192 @@
+ll{% extends 'base.html' %}
+
+{% block title %}Submit Payment - Fee Management System{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4><i class="fas fa-credit-card"></i> Submit Fee Payment</h4>
+                </div>
+                <div class="card-body">
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+                        {% endfor %}
+                    {% endif %}
+                    
+                    <div class="alert alert-info">
+                        <h5>Payment Details</h5>
+                        <p><strong>Name:</strong> {{ student.name }}</p>
+                        <p><strong>Total Fee Amount:</strong> Rs. {{ student.amount }}</p>
+                        <p><strong>Amount Already Paid:</strong> Rs. {{ student.amount_paid }}</p>
+                        <p><strong>Balance Due:</strong> Rs. {{ balance }}</p>
+                    </div>
+                    
+                    <!-- UPI Payment Option -->
+                    {% if balance > 0 %}
+                    <div class="card mb-4 border-success">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="mb-0"><i class="fas fa-mobile-alt"></i> Pay via UPI (Recommended)</h5>
+                        </div>
+                        <div class="card-body">
+                            <p class="mb-2">Pay instantly using any UPI app (GPay, PhonePe, Paytm, BHIM, etc.)</p>
+                            <div class="alert alert-light border">
+                                <strong>UPI ID:</strong> {{ upi_id }}
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="upi_amount">Enter Amount to Pay (Rs.)</label>
+                                <input type="number" class="form-control" id="upi_amount" 
+                                       min="100" max="{{ balance }}" step="1" 
+                                       placeholder="Enter amount (min Rs. 100)">
+                            </div>
+                            
+                            <button type="button" class="btn btn-success btn-block mb-2" id="upiPayBtn" onclick="payWithUPI()">
+                                <i class="fas fa-qrcode"></i> Pay via UPI
+                            </button>
+                            
+                            <small class="text-muted d-block text-center mt-2">
+                                Email with payment details will be sent automatically
+                            </small>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    <h5 class="text-muted mb-3">Or Submit Manual Payment Details</h5>
+                    {% endif %}
+                    
+                    <form method="POST" action="{% url 'submit_payment' %}">
+                        {% csrf_token %}
+                        
+                        <div class="form-group">
+                            <label for="name">Your Name (as per records)</label>
+                            <input type="text" class="form-control" id="name" name="name" required 
+                                   placeholder="Enter your full name" value="{{ student.name }}">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="amount_paid">Amount to Pay (Rs.)</label>
+                            <input type="number" class="form-control" id="amount_paid" name="amount_paid" 
+                                   min="100" max="{{ balance }}" step="0.01" required 
+                                   placeholder="Enter amount (minimum Rs. 100)">
+                            <small class="text-muted">Minimum: Rs. 100 | Maximum: Rs. {{ balance }}</small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="utr_number">UTR Number / Transaction ID</label>
+                            <input type="text" class="form-control" id="utr_number" name="utr_number" required 
+                                   placeholder="Enter UTR number from your payment receipt">
+                            <small class="text-muted">This is the unique transaction reference number from your payment</small>
+                        </div>
+                        
+                        <div class="alert alert-warning">
+                            <h6><i class="fas fa-info-circle"></i> Payment Instructions:</h6>
+                            <ol>
+                                <li>Make payment to the college account via bank transfer/UPI</li>
+                                <li>Note down the UTR/Transaction ID from your payment receipt</li>
+                                <li>Enter your name, UTR number, and amount in this form</li>
+                                <li>Your payment will be verified by the admin</li>
+                            </ol>
+                        </div>
+                        
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-primary btn-block">
+                                <i class="fas fa-paper-plane"></i> Submit Payment
+                            </button>
+                        </div>
+                        
+                        <div class="text-center">
+                            <a href="{% url 'student_dashboard' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to Dashboard
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function payWithUPI() {
+    const upiId = '{{ upi_id }}';
+    const balance = '{{ balance }}';
+    const studentName = '{{ student.name|escapejs }}';
+    
+    // Get amount entered by student
+    const amountInput = document.getElementById('upi_amount');
+    const amount = amountInput.value;
+    
+    // Validate amount
+    if (!amount || amount < 100) {
+        alert('Please enter a valid amount (minimum Rs. 100)');
+        amountInput.focus();
+        return;
+    }
+    
+    if (parseFloat(amount) > parseFloat(balance)) {
+        alert('Amount cannot exceed balance due: Rs. ' + balance);
+        amountInput.focus();
+        return;
+    }
+    
+    // Get button element
+    const btn = document.getElementById('upiPayBtn');
+    const originalText = btn.innerHTML;
+    
+    // Show loading state
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending Email & Opening UPI...';
+    btn.disabled = true;
+    
+    // Send email with UPI link first
+    const emailUrl = '/students/send-upi-link/' + amount + '/';
+    
+    fetch(emailUrl, {
+        method: 'GET',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}'
+        }
+    })
+    .then(response => {
+        // Open UPI app after email is sent (or attempted)
+        const note = 'Fee Payment - ' + studentName;
+        const encodedNote = encodeURIComponent(note);
+        const upiLink = `upi://pay?pa=${upiId}&pn=${encodeURIComponent('Fee Payment')}&am=${amount}&cu=INR&tn=${encodedNote}`;
+        
+        // Try to open UPI app
+        window.location.href = upiLink;
+        
+        // Reset button and auto-fill form after 2 seconds
+        setTimeout(function() {
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+            
+            // Auto-fill the amount in the form below
+            document.getElementById('amount_paid').value = amount;
+            
+            alert('Email sent! UPI app opened!\n\nIf app did not open, please manually open your UPI app.\n\nAmount: Rs. ' + amount + '\n\nAfter payment, enter the Transaction ID in the form below.');
+        }, 2000);
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+        
+        // Still try to open UPI app even if email failed
+        const note = 'Fee Payment - ' + studentName;
+        const encodedNote = encodeURIComponent(note);
+        const upiLink = `upi://pay?pa=${upiId}&pn=${encodeURIComponent('Fee Payment')}&am=${amount}&cu=INR&tn=${encodedNote}`;
+        window.location.href = upiLink;
+        
+        setTimeout(function() {
+            document.getElementById('amount_paid').value = amount;
+            alert('UPI app opened! Please make payment of Rs. ' + amount + ' and enter the Transaction ID below.');
+        }, 2000);
+    });
+}
+</script>
+{% endblock %}
+

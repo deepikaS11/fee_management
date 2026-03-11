@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}Import Students - Fee Automation{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="fas fa-file-import"></i> Import Students</h2>
+    <p class="text-muted mb-0">Upload a CSV or Excel file to import student records</p>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="mb-4">
+                        <label class="form-label">Select File (CSV or Excel)</label>
+                        <input type="file" name="file" class="form-control" accept=".csv,.xls,.xlsx" required>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-upload"></i> Import Students
+                        </button>
+                        <a href="{% url 'student_list' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-warning">
+                <h5 class="mb-0"><i class="fas fa-info-circle"></i> File Format</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Your file must contain these columns:</p>
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Column Name</th>
+                            <th>Example</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>name</td>
+                            <td>John Doe</td>
+                        </tr>
+                        <tr>
+                            <td>email</td>
+                            <td>john@example.com</td>
+                        </tr>
+                        <tr>
+                            <td>phone</td>
+                            <td>+91 9876543210</td>
+                        </tr>
+                        <tr>
+                            <td>amount</td>
+                            <td>5000.00</td>
+                        </tr>
+                        <tr>
+                            <td>due_date</td>
+                            <td>2024-12-31</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-download"></i> Download Sample</h5>
+            </div>
+            <div class="card-body">
+                <p>Download a sample CSV file to see the format:</p>
+                <a href="#" class="btn btn-success btn-sm" onclick="alert('Sample file download feature - create a sample.csv file');">
+                    <i class="fas fa-file-csv"></i> Download Sample CSV
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

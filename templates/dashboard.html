@@ -1,0 +1,255 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Fee Automation{% endblock %}
+
+{% block content %}
+<div class="page-header animate-fade-in-up">
+    <h2><i class="fas fa-tachometer-alt animate-pulse"></i> Admin Dashboard</h2>
+    <p class="text-muted mb-0">Welcome back! Here's an overview of your fee management system.</p>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="stat-card primary animate-fade-in-up delay-1">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-small">Total Students</div>
+                    <div class="number" data-target="{{ total_students }}">{{ total_students }}</div>
+                </div>
+                <div class="icon animate-float"><i class="fas fa-users"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card danger animate-fade-in-up delay-2">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-small">Total Due Amount</div>
+                    <div class="number">₹{{ total_due|floatformat:2 }}</div>
+                </div>
+                <div class="icon animate-float" style="animation-delay: 0.5s;"><i class="fas fa-rupee-sign"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card success animate-fade-in-up delay-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-small">Total Paid</div>
+                    <div class="number">₹{{ total_paid|floatformat:2 }}</div>
+                </div>
+                <div class="icon animate-float" style="animation-delay: 1s;"><i class="fas fa-check-circle"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card warning animate-fade-in-up delay-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-small">Pending Students</div>
+                    <div class="number" data-target="{{ pending_students }}">{{ pending_students }}</div>
+                </div>
+                <div class="icon animate-float" style="animation-delay: 1.5s;"><i class="fas fa-clock"></i></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card animate-fade-in-up delay-5">
+            <div class="card-body">
+                <h5 class="card-title"><i class="fas fa-bolt animate-pulse"></i> Quick Actions</h5>
+                <div class="d-flex gap-2 flex-wrap">
+                    <a href="{% url 'add_student' %}" class="btn btn-primary animate-fade-in-up delay-1">
+                        <i class="fas fa-plus"></i> Add Student
+                    </a>
+                    <a href="{% url 'import_students' %}" class="btn btn-success animate-fade-in-up delay-2">
+                        <i class="fas fa-file-import"></i> Import Students
+                    </a>
+                    <a href="{% url 'send_bulk_reminders' %}" class="btn btn-warning animate-fade-in-up delay-3">
+                        <i class="fas fa-paper-plane"></i> Send Reminders
+                    </a>
+                    <a href="{% url 'pending_payments' %}" class="btn btn-danger animate-fade-in-up delay-4">
+                        <i class="fas fa-list"></i> View Due Payments
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Students -->
+<div class="row">
+    <div class="col-md-12">
+        <div class="card animate-fade-in-up delay-5">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="fas fa-users animate-pulse"></i> Recent Students</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Amount</th>
+                                <th>Due Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for student in recent_students %}
+                            <tr class="student-row" style="animation-delay: {{ forloop.counter|floatformat:"0" }}0.1s;">
+                                <td><strong>{{ student.name }}</strong></td>
+                                <td>{{ student.email }}</td>
+                                <td>{{ student.phone }}</td>
+                                <td><span class="amount-badge">₹{{ student.amount|floatformat:2 }}</span></td>
+                                <td>{{ student.due_date }}</td>
+                                <td>
+                                    {% if student.is_paid %}
+                                    <span class="badge-paid"><i class="fas fa-check"></i> Paid</span>
+                                    {% else %}
+                                    <span class="badge-pending"><i class="fas fa-clock"></i> Pending</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{% url 'view_student' student.id %}" class="btn btn-sm btn-info" title="View Details"><i class="fas fa-eye"></i></a>
+                                    <a href="{% url 'send_reminder' student.id %}" class="btn btn-sm btn-warning" title="Send Reminder"><i class="fas fa-bell"></i></a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" class="text-center text-muted">No students found. <a href="{% url 'add_student' %}">Add one now!</a></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="text-end">
+                    <a href="{% url 'student_list' %}" class="btn btn-link animate-fade-in">View All Students <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scroll to top button -->
+<div class="scroll-indicator" id="scrollTop">
+    <i class="fas fa-arrow-up"></i>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Scroll to top button functionality
+    const scrollTopBtn = document.getElementById('scrollTop');
+    
+    window.addEventListener('scroll', function() {
+        if (window.pageYOffset > 300) {
+            scrollTopBtn.classList.add('visible');
+        } else {
+            scrollTopBtn.classList.remove('visible');
+        }
+    });
+    
+    scrollTopBtn.addEventListener('click', function() {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    
+    // Add animation to table rows on load
+    document.addEventListener('DOMContentLoaded', function() {
+        const rows = document.querySelectorAll('.student-row');
+        rows.forEach((row, index) => {
+            row.style.animationDelay = `${index * 0.1}s`;
+        });
+        
+        // Number counting animation
+        const numbers = document.querySelectorAll('.number[data-target]');
+        numbers.forEach(num => {
+            const target = parseFloat(num.getAttribute('data-target'));
+            if (!isNaN(target)) {
+                let start = 0;
+                const duration = 1500;
+                const increment = target / (duration / 16);
+                
+                const timer = setInterval(() => {
+                    start += increment;
+                    if (start >= target) {
+                        num.textContent = target % 1 === 0 ? target : target.toFixed(2);
+                        clearInterval(timer);
+                    } else {
+                        num.textContent = Math.floor(start);
+                    }
+                }, 16);
+            }
+        });
+        
+        // Add hover sound effect (optional - can be removed)
+        const buttons = document.querySelectorAll('.btn');
+        buttons.forEach(btn => {
+            btn.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-3px)';
+            });
+        });
+    });
+    
+    // Intersection Observer for scroll animations
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+    
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, observerOptions);
+    
+    // Observe cards
+    document.querySelectorAll('.stat-card, .card').forEach(card => {
+        observer.observe(card);
+    });
+</script>
+
+<style>
+    .amount-badge {
+        background: linear-gradient(135deg, #4f46e5, #6366f1);
+        color: white;
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-weight: 600;
+    }
+    
+    .student-row {
+        opacity: 0;
+    }
+    
+    .btn-link {
+        transition: all 0.3s ease;
+        text-decoration: none;
+    }
+    
+    .btn-link:hover {
+        color: var(--primary-color);
+        transform: translateX(5px);
+    }
+    
+    .btn-link i {
+        transition: transform 0.3s ease;
+    }
+    
+    .btn-link:hover i {
+        transform: translateX(5px);
+    }
+</style>
+{% endblock %}
+

@@ -1,0 +1,7 @@
+name,email,phone,amount,due_date
+John Doe,john.doe@example.com,+91 9876543210,5000.00,2026-04-30
+Jane Smith,jane.smith@example.com,+91 9876543211,7500.00,2026-04-30
+Michael Johnson,michael.j@example.com,+91 9876543212,6000.00,2026-05-15
+Emily Brown,emily.b@example.com,+91 9876543213,4500.00,2026-05-15
+David Wilson,david.w@example.com,+91 9876543214,8000.00,2026-05-31
+
